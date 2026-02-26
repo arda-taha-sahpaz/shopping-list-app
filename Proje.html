@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Alışveriş Listesi</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #2c3e50;
+        color: #000000;
+        padding: 20px;
+      }
+
+      .kutu {
+        max-width: 520px;
+        margin: 0 auto;
+        background: #121212;
+        border: #030301;
+        padding: 12px;
+        border-radius: 10px;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        letter-spacing: 1px;
+        color: #ffffff;
+      }
+
+      .aciklama {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: #ffffff;
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+
+      input {
+        flex: 1;
+        padding: 10px;
+        font-size: 16px;
+        border: 3px solid #000000;
+        border-radius: 8px;
+        background: #fdfdfd;
+        color: #000;
+        outline: none;
+      }
+
+      button {
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        border-radius: 8px;
+        border: 3px solid #ffffff;
+        background: #ffffff;
+        color: #201f1f;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(0.95);
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border: 3px solid #050504;
+        background: #ffffff;
+        border-radius: 10px;
+      }
+
+      .sol {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .txt {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #000000;
+      }
+
+      .bitti .txt {
+        text-decoration: line-through;
+        opacity: 0.55;
+      }
+
+      .mini {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-color: #ffffff;
+        background: #ffffff;
+        color: #0b0b0b;
+      }
+
+      .alt {
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: #000;
+        background: #ffffff;
+        padding: 8px 10px;
+        border-radius: 10px;
+      }
+      .alt b {
+        color: #1a0033;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="kutu">
+      <h1>BASİT ALIŞVERİŞ LİSTESİ</h1>
+      <p class="aciklama">Ekleyip işaretle, istersen sil.</p>
+
+      <div class="row">
+        <input id="inp" placeholder="örn: süt / ekmek / yoğurt" />
+        <button id="ekleBtn">Ekle</button>
+      </div>
+
+      <ul id="liste"></ul>
+
+      <div class="alt">
+        <span>Toplam: <b id="toplam">0</b></span>
+        <span>Tamam: <b id="tamam">0</b></span>
+        <button class="mini" id="temizle">Tamamlananları sil</button>
+      </div>
+    </div>
+
+    <script>
+      var inp = document.getElementById("inp");
+      var ekleBtn = document.getElementById("ekleBtn");
+      var liste = document.getElementById("liste");
+      var toplamEl = document.getElementById("toplam");
+      var tamamEl = document.getElementById("tamam");
+      var temizleBtn = document.getElementById("temizle");
+
+      var items = [];
+
+      function ciz() {
+        liste.innerHTML = "";
+
+        for (var i = 0; i < items.length; i++) {
+          var li = document.createElement("li");
+          if (items[i].done) li.className = "bitti";
+
+          var sol = document.createElement("div");
+          sol.className = "sol";
+
+          var chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = items[i].done;
+
+          var txt = document.createElement("div");
+          txt.className = "txt";
+          txt.innerText = items[i].text;
+
+          chk.setAttribute("data-i", i);
+          chk.onchange = function () {
+            var idx = Number(this.getAttribute("data-i"));
+            items[idx].done = this.checked;
+            ciz();
+          };
+
+          sol.appendChild(chk);
+          sol.appendChild(txt);
+
+          var sil = document.createElement("button");
+          sil.className = "mini";
+          sil.innerText = "Sil";
+          sil.setAttribute("data-i", i);
+          sil.onclick = function () {
+            var idx = Number(this.getAttribute("data-i"));
+            items.splice(idx, 1);
+            ciz();
+          };
+
+          li.appendChild(sol);
+          li.appendChild(sil);
+          liste.appendChild(li);
+        }
+
+        toplamEl.innerText = items.length;
+
+        var d = 0;
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].done) d++;
+        }
+        tamamEl.innerText = d;
+      }
+
+      function ekle() {
+        var v = inp.value;
+        if (!v) return;
+
+        items.push({ text: v, done: false });
+        inp.value = "";
+        ciz();
+      }
+
+      ekleBtn.onclick = ekle;
+      inp.onkeydown = function (e) {
+        if (e.key === "Enter") ekle();
+      };
+
+      temizleBtn.onclick = function () {
+        for (var i = items.length - 1; i >= 0; i--) {
+          if (items[i].done) items.splice(i, 1);
+        }
+        ciz();
+      };
+
+      ciz();
+    </script>
+  </body>
+</html>
